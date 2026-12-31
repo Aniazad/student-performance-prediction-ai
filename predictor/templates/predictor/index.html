@@ -4,131 +4,138 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>AI-Driven Student Performance Prediction</title>
+  <title>AI Student Performance Predictor</title>
   <link rel="stylesheet" href="{% static 'predictor/style.css' %}" />
 </head>
 <body>
   <div class="container">
     <header class="header">
-      <div class="badge">Django &bull; Python &bull; Machine Learning</div>
-      <h1>AI-Driven Student Performance Prediction</h1>
+      <h1>AI Student Performance Predictor</h1>
       <p class="subtitle">
-        Forecast final exam scores, identify academic risk early, and generate tailored study recommendations.
+        Predict final exam scores, detect academic risk, and generate personalized study advice using Machine Learning.
       </p>
+      {% comment %} <div class="metrics-bar">
+        <span class="metric-pill">Model: <strong>{{ metrics.best_model }}</strong></span>
+        <span class="metric-pill">R&sup2; Score: <strong>{{ metrics.r2_score }}</strong></span>
+        <span class="metric-pill">MAE: <strong>{{ metrics.mae }} pts</strong></span>
+        <span class="metric-pill">RMSE: <strong>{{ metrics.rmse }} pts</strong></span>
+        <span class="metric-pill">Dataset: <strong>{{ metrics.dataset_rows }} students</strong></span>
+      </div> {% endcomment %}
     </header>
 
-    <div class="preset-bar">
-      <span class="preset-label">Quick Demo Profiles:</span>
-      <button type="button" class="btn-preset" data-preset="high">High Performer</button>
-      <button type="button" class="btn-preset" data-preset="average">Average Student</button>
-      <button type="button" class="btn-preset" data-preset="risk">At-Risk Student</button>
-    </div>
-
     <main class="grid">
-      <!-- Input Form Card -->
+      <!-- Left Card: Student Input Form -->
       <section class="card">
-        <h2>Student Academic Profile</h2>
-        <form id="prediction-form">
+        <h2>Student Profile Inputs</h2>
+
+        <div class="presets">
+          <span class="preset-label">Quick Demo Presets:</span>
+          <div class="preset-buttons">
+            <button type="button" class="btn-preset" data-preset="high">High Performer</button>
+            <button type="button" class="btn-preset" data-preset="average">Average Student</button>
+            <button type="button" class="btn-preset" data-preset="risk">At-Risk Student</button>
+          </div>
+        </div>
+
+        <form id="predictForm">
           {% csrf_token %}
 
-          <div class="form-group">
-            <div class="label-row">
+          <div class="field">
+            <div class="field-head">
               <label for="study_hours">Daily Study Hours</label>
-              <span class="val-pill" id="study_hours_val">4.5 hrs</span>
+              <span class="badge" id="study_hours_val">4.5 hrs</span>
             </div>
-            <input type="range" id="study_hours" name="study_hours" min="0" max="12" step="0.5" value="4.5" />
+            <input type="range" id="study_hours" min="0.5" max="10" step="0.5" value="4.5" />
           </div>
 
-          <div class="form-group">
-            <div class="label-row">
-              <label for="attendance">Attendance Percentage</label>
-              <span class="val-pill" id="attendance_val">80%</span>
+          <div class="field">
+            <div class="field-head">
+              <label for="attendance">Class Attendance</label>
+              <span class="badge" id="attendance_val">80%</span>
             </div>
-            <input type="range" id="attendance" name="attendance" min="0" max="100" step="1" value="80" />
+            <input type="range" id="attendance" min="30" max="100" step="1" value="80" />
           </div>
 
-          <div class="form-group">
-            <div class="label-row">
+          <div class="field">
+            <div class="field-head">
               <label for="previous_score">Previous Exam Score</label>
-              <span class="val-pill" id="previous_score_val">72%</span>
+              <span class="badge" id="previous_score_val">70%</span>
             </div>
-            <input type="range" id="previous_score" name="previous_score" min="0" max="100" step="1" value="72" />
+            <input type="range" id="previous_score" min="20" max="100" step="1" value="70" />
           </div>
 
-          <div class="form-group">
-            <div class="label-row">
+          <div class="field">
+            <div class="field-head">
               <label for="assignments_completed">Assignments Completed</label>
-              <span class="val-pill" id="assignments_completed_val">78%</span>
+              <span class="badge" id="assignments_completed_val">75%</span>
             </div>
-            <input type="range" id="assignments_completed" name="assignments_completed" min="0" max="100" step="1" value="78" />
+            <input type="range" id="assignments_completed" min="0" max="100" step="1" value="75" />
           </div>
 
-          <div class="form-group">
-            <div class="label-row">
+          <div class="field">
+            <div class="field-head">
               <label for="sleep_hours">Average Sleep per Night</label>
-              <span class="val-pill" id="sleep_hours_val">7.5 hrs</span>
+              <span class="badge" id="sleep_hours_val">7.0 hrs</span>
             </div>
-            <input type="range" id="sleep_hours" name="sleep_hours" min="4" max="10" step="0.5" value="7.5" />
+            <input type="range" id="sleep_hours" min="4" max="10" step="0.5" value="7.0" />
           </div>
 
-          <div class="form-group">
-            <label for="extracurricular">Extracurricular Activities</label>
-            <select id="extracurricular" name="extracurricular">
-              <option value="1" selected>Yes — Participates in clubs / sports</option>
-              <option value="0">No — Does not participate</option>
+          <div class="field">
+            <div class="field-head">
+              <label for="extracurricular">Extracurricular Activities</label>
+            </div>
+            <select id="extracurricular" class="select-input">
+              <option value="1" selected>Yes — Actively Participates</option>
+              <option value="0">No — Not Participating</option>
             </select>
           </div>
 
-          <button type="submit" class="btn-primary" id="submit-btn">Predict Performance</button>
+          <div id="errorBanner" class="error-banner hidden"></div>
+
+          <button type="submit" id="predictBtn" class="btn-primary">
+            Predict Performance
+          </button>
         </form>
       </section>
 
-      <!-- Result Card -->
+      <!-- Right Card: Live Prediction Output -->
       <section class="card result-card">
-        <h2>Prediction Results</h2>
+        <h2>AI Prediction Results</h2>
 
-        <div id="placeholder-state" class="placeholder">
-          <div class="placeholder-icon">📊</div>
-          <p>Adjust the sliders on the left and click <strong>Predict Performance</strong> to preview the result panel.</p>
+        <div id="placeholder" class="placeholder">
+          <p>Adjust the sliders or choose a quick preset on the left, then click <strong>Predict Performance</strong> to run the trained ML model.</p>
         </div>
 
-        <div id="result-content" class="hidden">
-          <div class="score-ring-wrapper">
+        <div id="resultBox" class="hidden">
+          <div class="gauge-wrap">
             <svg class="progress-ring" width="170" height="170">
-              <circle class="ring-bg" stroke-width="12" fill="transparent" r="72" cx="85" cy="85" />
-              <circle id="ring-progress" class="ring-fg" stroke-width="12" fill="transparent" r="72" cx="85" cy="85" />
+              <circle class="ring-bg" cx="85" cy="85" r="72" />
+              <circle class="ring-fg" id="progressCircle" cx="85" cy="85" r="72" />
             </svg>
-            <div class="score-center">
-              <span id="predicted-score">--</span>
-              <small>Predicted Score</small>
+            <div class="gauge-text">
+              <span id="scoreValue" class="score-num">0%</span>
+              <span class="score-label">Predicted Score</span>
             </div>
           </div>
 
-          <div class="stats-row">
-            <div class="stat-box">
-              <span class="stat-label">Grade</span>
-              <strong id="predicted-grade">--</strong>
-            </div>
-            <div class="stat-box">
-              <span class="stat-label">Standing</span>
-              <strong id="predicted-standing">--</strong>
-            </div>
-            <div class="stat-box">
-              <span class="stat-label">Risk Level</span>
-              <strong id="risk-badge" class="risk-pill">--</strong>
-            </div>
+          <div class="summary-badges">
+            <span class="pill" id="gradeBadge">Grade: -</span>
+            <span class="pill" id="statusBadge">Status: -</span>
+            <span class="pill risk-pill" id="riskBadge">Risk: -</span>
           </div>
 
-          {% comment %} <div class="recommendations">
-            <h3>Actionable Recommendations</h3>
-            <ul id="recommendations-list"></ul>
-          </div> {% endcomment %}
+          <div class="what-if-box" id="whatIfBox"></div>
+
+          <div class="tips-section">
+            <h3>Personalized Study Recommendations</h3>
+            <ul id="tipsList" class="tips-list"></ul>
+          </div>
         </div>
       </section>
     </main>
 
     <footer class="footer">
-      {% comment %} Day 1 Frontend Preview &bull; Django ML Backend connects on Day 3 {% endcomment %}
+      Developed by Siddharth Tiwari &bull; Django &amp; Scikit-Learn ML Project
     </footer>
   </div>
 
