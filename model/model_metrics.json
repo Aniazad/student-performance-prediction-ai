@@ -1,0 +1,24 @@
+{
+  "best_model": "Linear Regression",
+  "features": [
+    "study_hours",
+    "attendance",
+    "previous_score",
+    "assignments_completed",
+    "sleep_hours",
+    "extracurricular"
+  ],
+  "dataset_rows": 500,
+  "metrics": {
+    "Linear Regression": {
+      "r2_score": 0.8753,
+      "mae": 3.47,
+      "rmse": 4.08
+    },
+    "Random Forest": {
+      "r2_score": 0.8349,
+      "mae": 3.84,
+      "rmse": 4.7
+    }
+  }
+}
