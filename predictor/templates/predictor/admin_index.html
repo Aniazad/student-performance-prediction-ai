@@ -1,0 +1,98 @@
+{% extends "admin/index.html" %}
+
+{% block content %}
+  <style>
+    .dashboard .module.ml-module {
+      overflow-x: auto;
+    }
+    .dashboard .module table.ml-diag-table {
+      width: 100%;
+    }
+    .dashboard .module table.ml-diag-table th[scope="row"] {
+      width: 240px;
+      min-width: 210px;
+      white-space: nowrap;
+      word-break: normal;
+      overflow-wrap: normal;
+      vertical-align: top;
+      padding: 10px 12px;
+    }
+    .dashboard .module table.ml-diag-table td {
+      width: auto;
+      white-space: normal;
+      word-break: normal;
+      line-height: 1.5;
+      padding: 10px 12px;
+    }
+    .dashboard .module table.ml-eval-table {
+      width: 100%;
+    }
+    .dashboard .module table.ml-eval-table th,
+    .dashboard .module table.ml-eval-table td {
+      width: auto;
+      white-space: nowrap;
+      text-align: left;
+      padding: 10px 12px;
+    }
+  </style>
+
+  {% if ml_diagnostics %}
+    <div class="module ml-module" style="margin-bottom: 24px;">
+      <table class="ml-diag-table">
+        <caption>Active Machine Learning Model (Admin Only)</caption>
+        <tbody>
+          <tr>
+            <th scope="row">Selected Production Model</th>
+            <td><strong>{{ ml_diagnostics.best_model }}</strong></td>
+          </tr>
+          <tr>
+            <th scope="row">Training Dataset Size</th>
+            <td>{{ ml_diagnostics.dataset_rows }} student records</td>
+          </tr>
+          <tr>
+            <th scope="row">Input Features</th>
+            <td>{{ ml_diagnostics.features|join:", " }}</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="module ml-module" style="margin-bottom: 24px;">
+      <table class="ml-eval-table">
+        <caption>Model Evaluation Comparison</caption>
+        <thead>
+          <tr>
+            <th>Algorithm</th>
+            <th>R&sup2; Score</th>
+            <th>MAE (pts)</th>
+            <th>RMSE (pts)</th>
+            <th>Status</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for name, stats in ml_diagnostics.metrics.items %}
+            <tr>
+              <td><strong>{{ name }}</strong></td>
+              <td>{{ stats.r2_score }}</td>
+              <td>{{ stats.mae }}</td>
+              <td>{{ stats.rmse }}</td>
+              <td>
+                {% if name == ml_diagnostics.best_model %}
+                  <span style="color: #16a34a; font-weight: 600;">Active</span>
+                {% else %}
+                  <span style="color: #64748b;">Evaluated</span>
+                {% endif %}
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% else %}
+    <div class="module" style="padding: 12px; margin-bottom: 20px;">
+      <strong>No ML metrics found.</strong> Run <code>python train_model.py</code> to generate model diagnostics.
+    </div>
+  {% endif %}
+
+  {{ block.super }}
+{% endblock %}

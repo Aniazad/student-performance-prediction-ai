@@ -5,22 +5,15 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>AI Student Performance Predictor</title>
-  <link rel="stylesheet" href="{% static 'predictor/style.css' %}" />
+  <link rel="stylesheet" href="{% static 'predictor/style.css' %}?v=4" />
 </head>
 <body>
   <div class="container">
     <header class="header">
       <h1>AI Student Performance Predictor</h1>
       <p class="subtitle">
-        Predict final exam scores, detect academic risk, and generate personalized study advice using Machine Learning.
+        Predict final exam scores, detect academic risk early, and generate personalized study recommendations.
       </p>
-      {% comment %} <div class="metrics-bar">
-        <span class="metric-pill">Model: <strong>{{ metrics.best_model }}</strong></span>
-        <span class="metric-pill">R&sup2; Score: <strong>{{ metrics.r2_score }}</strong></span>
-        <span class="metric-pill">MAE: <strong>{{ metrics.mae }} pts</strong></span>
-        <span class="metric-pill">RMSE: <strong>{{ metrics.rmse }} pts</strong></span>
-        <span class="metric-pill">Dataset: <strong>{{ metrics.dataset_rows }} students</strong></span>
-      </div> {% endcomment %}
     </header>
 
     <main class="grid">
@@ -39,6 +32,19 @@
 
         <form id="predictForm">
           {% csrf_token %}
+
+          <div class="field">
+            <div class="field-head">
+              <label for="student_name">Student Name (Optional)</label>
+            </div>
+            <input
+              type="text"
+              id="student_name"
+              class="text-input"
+              maxlength="100"
+              placeholder="e.g., Aarav Sharma"
+            />
+          </div>
 
           <div class="field">
             <div class="field-head">
@@ -103,7 +109,7 @@
         <h2>AI Prediction Results</h2>
 
         <div id="placeholder" class="placeholder">
-          <p>Adjust the sliders or choose a quick preset on the left, then click <strong>Predict Performance</strong> to run the trained ML model.</p>
+          <p>Adjust the sliders or choose a quick preset on the left, then click <strong>Predict Performance</strong>.</p>
         </div>
 
         <div id="resultBox" class="hidden">
@@ -134,11 +140,66 @@
       </section>
     </main>
 
+    <!-- Bottom Card: Recent Predictions & Teacher CSV Export -->
+    <section class="card history-card">
+      <div class="history-header">
+        <div>
+          <h2>Recent Predictions</h2>
+          <p class="history-sub">
+            Total saved records: <strong id="historyCount">{{ total_predictions }}</strong>
+          </p>
+        </div>
+        <div class="history-actions">
+          <a href="{% url 'export_csv' %}" class="btn-export">Download CSV</a>
+          <a href="/admin/" class="btn-admin">Admin Panel</a>
+        </div>
+      </div>
+
+      <div class="table-wrap">
+        <table class="history-table">
+          <thead>
+            <tr>
+              <th>Student</th>
+              <th>Study</th>
+              <th>Attendance</th>
+              <th>Prev. Score</th>
+              <th>Predicted</th>
+              <th>Grade</th>
+              <th>Risk Level</th>
+              <th>Time</th>
+            </tr>
+          </thead>
+          <tbody id="historyBody">
+            {% for rec in recent_predictions %}
+              <tr>
+                <td><strong>{{ rec.student_name }}</strong></td>
+                <td>{{ rec.study_hours }} hrs</td>
+                <td>{{ rec.attendance }}%</td>
+                <td>{{ rec.previous_score }}%</td>
+                <td><strong>{{ rec.predicted_score }}%</strong></td>
+                <td>{{ rec.grade }}</td>
+                <td>
+                  <span class="pill risk-{{ rec.risk_color }}">{{ rec.risk_level }}</span>
+                </td>
+                <td class="time-cell">{{ rec.created_at|date:"d M Y, h:i A" }}</td>
+              </tr>
+            {% empty %}
+              <tr>
+                <td colspan="8" class="empty-row">
+                  No predictions saved yet. Run your first prediction above!
+                </td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </section>
+
     <footer class="footer">
       Developed by Siddharth Tiwari &bull; Django &amp; Scikit-Learn ML Project
     </footer>
   </div>
 
-  <script src="{% static 'predictor/script.js' %}"></script>
+  <script src="{% static 'predictor/script.js' %}?v=4"></script>
 </body>
 </html>
